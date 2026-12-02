@@ -344,6 +344,9 @@ private:
     double last_target_fps{};
     u64 max_frame_count{};
     u64 frame_counter{};
+
+    // Timeline value up to which the CPU has throttled its submissions.
+    u64 last_submitted_tick = 0;
 };
 
 } // namespace Vulkan
