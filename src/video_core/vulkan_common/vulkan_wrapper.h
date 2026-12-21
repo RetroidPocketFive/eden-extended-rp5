@@ -131,9 +131,15 @@ private:
     VkResult result;
 };
 
+/// Records device loss before propagating it through the existing exception path.
+void ReportDeviceLost(VkResult result);
+
 /// Throws a Vulkan exception if result is not success.
 inline void Check(VkResult result) {
     if (result != VK_SUCCESS) {
+        if (result == VK_ERROR_DEVICE_LOST) {
+            ReportDeviceLost(result);
+        }
         throw Exception(result);
     }
 }
@@ -142,6 +148,9 @@ inline void Check(VkResult result) {
 /// @return result
 inline VkResult Filter(VkResult result) {
     if (result < 0) {
+        if (result == VK_ERROR_DEVICE_LOST) {
+            ReportDeviceLost(result);
+        }
         throw Exception(result);
     }
     return result;
