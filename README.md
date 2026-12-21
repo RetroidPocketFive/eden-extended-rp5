@@ -134,6 +134,18 @@ Real-device testing is essential. When comparing builds, keep the test as consis
 
 Use this title ID and update version when reproducing or comparing the project's current TOTK test results. Record any deviation from this configuration in test feedback.
 
+### Tested graphics-driver combination
+
+A test of this Eden Extended RP5 project build has been performed on the Retroid Pocket 5 with **TurnipZ v0.4.0** (Snapdragon 865 / Adreno 650 driver):
+
+- **Driver:** TurnipZ v0.4.0
+- **Driver releases:** [AlexSanz0902/turnip-sd865-z releases](https://github.com/AlexSanz0902/turnip-sd865-z/releases)
+- **Test device:** Retroid Pocket 5 — Snapdragon 865 / Adreno 650
+- **Game:** The Legend of Zelda: Tears of the Kingdom, version 1.4.3
+
+This records that the combination has been tested; it is not a claim of a particular FPS gain, full-game stability or superiority over other drivers. Driver behaviour can vary by release and settings. **TurnipZ v0.5.0 is newer than the v0.4.0 version recorded above and should be considered unvalidated with this project until separately tested.**
+
+
 1. Use the same RP5, game version, graphics driver and emulator settings.
 2. Record whether the shader cache is cold, partially populated or warm.
 3. Test the same route or gameplay situation, rather than comparing unrelated scenes.
