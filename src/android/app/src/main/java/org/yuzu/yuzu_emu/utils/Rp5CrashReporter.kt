@@ -52,6 +52,11 @@ object Rp5CrashReporter {
         prefs.edit().putLong(PREF_LAST_EXIT_TIMESTAMP, exit.timestamp).apply()
         if (exit.reason !in interestingReasons) return
 
+        val currentMemory = ActivityManager.MemoryInfo().also { manager.getMemoryInfo(it) }
+        val currentPssKb = runCatching { Debug.getPss() }.getOrDefault(-1L)
+        val currentJavaHeapUsedKb = (Runtime.getRuntime().totalMemory() -
+            Runtime.getRuntime().freeMemory()) / 1024L
+        val currentNativeHeapKb = Debug.getNativeHeapAllocatedSize() / 1024L
         val report = buildString {
             appendLine("Eden Android process-exit report")
             appendLine("Captured: ${java.util.Date().toString()}")
@@ -66,6 +71,14 @@ object Rp5CrashReporter {
             appendLine("Importance: ${exit.importance}")
             appendLine("PSS: ${exit.pss} KB")
             appendLine("RSS: ${exit.rss} KB")
+            appendLine()
+            appendLine("Current process memory (new process; not the terminated process):")
+            appendLine("PSS: ${currentPssKb} KB")
+            appendLine("Java heap used: ${currentJavaHeapUsedKb} KB")
+            appendLine("Native heap allocated: ${currentNativeHeapKb} KB")
+            appendLine("System available memory: ${currentMemory.availMem / 1024L} KB")
+            appendLine("System total memory: ${currentMemory.totalMem / 1024L} KB")
+            appendLine("System low-memory flag: ${currentMemory.lowMemory}")
             appendLine()
             appendLine("Native crash trace (if Android supplied one):")
             val trace = runCatching {
