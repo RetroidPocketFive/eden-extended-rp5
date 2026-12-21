@@ -10,6 +10,7 @@ import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Debug
+import java.io.File
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -24,6 +25,7 @@ object Rp5DiagnosticSampler {
     private const val SAMPLE_INTERVAL_MS = 5_000L
     private val handler = Handler(Looper.getMainLooper())
     @Volatile private var running = false
+    private var sampleCount = 0
 
     private val sampleRunnable = object : Runnable {
         override fun run() {
@@ -51,6 +53,18 @@ object Rp5DiagnosticSampler {
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
         val processPssKb = Debug.getPss()
+        val processMemory = Debug.MemoryInfo()
+        Debug.getMemoryInfo(processMemory)
+        val javaHeapUsedKb = (Runtime.getRuntime().totalMemory() -
+            Runtime.getRuntime().freeMemory()) / 1024L
+        val javaHeapMaxKb = Runtime.getRuntime().maxMemory() / 1024L
+        val nativeHeapAllocatedKb = Debug.getNativeHeapAllocatedSize() / 1024L
+        val processRssKb = runCatching {
+            File("/proc/self/status").useLines { lines ->
+                lines.firstOrNull { it.startsWith("VmRSS:") }
+                    ?.substringAfter("VmRSS:")?.trim()?.substringBefore(" ")?.toLongOrNull() ?: -1L
+            }
+        }.getOrDefault(-1L)
 
         val batteryIntent = context.registerReceiver(
             null,
@@ -75,8 +89,30 @@ object Rp5DiagnosticSampler {
                 "batteryTempC=${if (temperatureTenthsC >= 0) temperatureTenthsC / 10.0 else "unavailable"} " +
                 "charging=${charging} " +
                 "processPssKb=${processPssKb} " +
+                "processRssKb=${processRssKb} " +
+                "dalvikPssKb=${processMemory.dalvikPss} " +
+                "nativePssKb=${processMemory.nativePss} " +
+                "otherPssKb=${processMemory.otherPss} " +
+                "javaHeapUsedKb=${javaHeapUsedKb} javaHeapMaxKb=${javaHeapMaxKb} " +
+                "nativeHeapAllocatedKb=${nativeHeapAllocatedKb} " +
                 "systemAvailableMemKb=${memoryInfo.availMem / 1024L} " +
+                "systemTotalMemKb=${memoryInfo.totalMem / 1024L} " +
+                "systemThresholdKb=${memoryInfo.threshold / 1024L} " +
                 "systemLowMemory=${memoryInfo.lowMemory}"
         )
+        sampleCount++
+        if (sampleCount % 6 == 0 || memoryInfo.lowMemory ||
+            memoryInfo.availMem < memoryInfo.threshold) {
+            Rp5Diagnostics.record(
+                "MEMORY",
+                "AndroidContext pssKb=$processPssKb rssKb=$processRssKb " +
+                    "dalvikPssKb=${processMemory.dalvikPss} nativePssKb=${processMemory.nativePss} " +
+                    "otherPssKb=${processMemory.otherPss} javaHeapUsedKb=$javaHeapUsedKb " +
+                    "javaHeapMaxKb=$javaHeapMaxKb nativeHeapAllocatedKb=$nativeHeapAllocatedKb " +
+                    "availableMemKb=${memoryInfo.availMem / 1024L} " +
+                    "totalMemKb=${memoryInfo.totalMem / 1024L} " +
+                    "thresholdKb=${memoryInfo.threshold / 1024L} lowMemory=${memoryInfo.lowMemory}"
+            )
+        }
     }
 }

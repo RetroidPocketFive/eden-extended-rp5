@@ -331,6 +331,15 @@ bool Load(VkInstance instance, InstanceDispatch& dld) noexcept {
 #undef X
 }
 
+void ReportDeviceLost(VkResult result) {
+    // Check/Filter are shared wrappers, so the exact Vulkan call site is not
+    // available here. The result is logged before the exception propagates.
+    LOG_ERROR(Render_Vulkan,
+              "RP5 Vulkan device lost: VkResult={} ({}) at vk::Check/Filter; "
+              "the originating Vulkan operation is not available at this wrapper boundary",
+              static_cast<int>(result), string_VkResult(result));
+}
+
 const char* Exception::what() const noexcept {
     return string_VkResult(result);
 }
