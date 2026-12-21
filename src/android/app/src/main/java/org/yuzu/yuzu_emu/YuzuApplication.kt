@@ -59,6 +59,16 @@ class YuzuApplication : Application() {
         notificationManager.createNotificationChannel(foregroundService)
     }
 
+    override fun onLowMemory() {
+        super.onLowMemory()
+        Rp5Diagnostics.record("ANDROID_MEMORY", "Application.onLowMemory callback")
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        Rp5Diagnostics.record("ANDROID_MEMORY", "Application.onTrimMemory level=$level")
+    }
+
     override fun onCreate() {
         super.onCreate()
         application = this
