@@ -86,6 +86,14 @@ class HomeSettingsFragment : Fragment() {
         val optionsList: MutableList<HomeSetting> = mutableListOf<HomeSetting>().apply {
             add(
                 HomeSetting(
+                    R.string.share_log,
+                    R.string.share_log_description,
+                    R.drawable.ic_log,
+                    { shareLog() }
+                )
+            )
+            add(
+                HomeSetting(
                     R.string.advanced_settings,
                     R.string.settings_description,
                     R.drawable.ic_settings,
@@ -298,14 +306,6 @@ class HomeSettingsFragment : Fragment() {
                             }
                         }.show(parentFragmentManager, ProgressDialogFragment.TAG)
                     }
-                )
-            )
-            add(
-                HomeSetting(
-                    R.string.share_log,
-                    R.string.share_log_description,
-                    R.drawable.ic_log,
-                    { shareLog() }
                 )
             )
             add(
